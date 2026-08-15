@@ -53,3 +53,13 @@ Contributing
 License
 
 This project is licensed under the MIT License — see `LICENSE`.
+
+## Screenshots
+
+- Dashboard:
+
+	![Dashboard](screenshots/dashboard.jpg)
+
+- Home / Login:
+
+	![Home](screenshots/home.png)
