@@ -1,0 +1,23 @@
+# Java
+/target/
+*.class
+
+# Maven
+/.mvn/
+/.settings/
+
+# Node
+/ems/frontend/node_modules/
+ems/frontend/dist/
+
+# Logs
+/logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Env
+.env
