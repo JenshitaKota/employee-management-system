@@ -5,6 +5,7 @@ import com.ems.dto.LoginRequest;
 import com.ems.dto.RegisterRequest;
 import com.ems.exception.ApiException;
 import com.ems.model.Employee;
+import com.ems.model.Role;
 import com.ems.model.User;
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
@@ -15,6 +16,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
@@ -28,6 +30,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
 
+    @Transactional
     public AuthResponse register(RegisterRequest req) {
         if (userRepository.existsByEmail(req.getEmail())) {
             throw new ApiException("An account with this email already exists", HttpStatus.CONFLICT);
@@ -36,7 +39,9 @@ public class AuthService {
         User user = new User();
         user.setEmail(req.getEmail());
         user.setPassword(passwordEncoder.encode(req.getPassword()));
-        user.setRole(req.getRole());
+        // Public sign-up always creates an EMPLOYEE. Only an Admin can grant a higher
+        // role afterwards (PUT /api/employees/{id}?role=...).
+        user.setRole(Role.EMPLOYEE);
         user = userRepository.save(user);
 
         Employee employee = new Employee();

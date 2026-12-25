@@ -41,7 +41,7 @@ export default function LeaveRequests() {
 
   const handleDecision = async (id, decision) => {
     try {
-      await api.put(`/leave/${id}/${decision}?reviewerEmployeeId=${user.employeeId}`);
+      await api.put(`/leave/${id}/${decision}`);
       loadPending();
     } catch (err) {
       setError(err.response?.data?.error || 'Action failed');

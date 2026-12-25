@@ -47,12 +47,20 @@ npm run dev
 Runs on `http://localhost:5173`.
 
 ### Try it out
-1. Go to `http://localhost:5173/register`
-2. Register an Admin account first (pick "Admin" in the role dropdown)
-3. Register a Manager, then an Employee (you can set `managerId` via the API directly,
-   or extend the register form to include a manager dropdown — good first feature to add)
-4. Log in as the Employee → apply for leave
-5. Log in as the Manager/Admin → approve or reject it
+1. Start the backend with the first Admin's details set. Public sign-up only ever
+   creates Employees:
+   ```bash
+   EMS_ADMIN_EMAIL=admin@example.com EMS_ADMIN_PASSWORD=<choose one> mvn spring-boot:run
+   ```
+2. Go to `http://localhost:5173/register` and register two people
+3. As the Admin, make one a Manager and assign the other to them. There is no screen for
+   this yet, so call the API with the Admin's token:
+   ```bash
+   curl -X PUT -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/employees/2?role=MANAGER"
+   curl -X PUT -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/employees/3?managerId=2"
+   ```
+4. Log in as the Employee and apply for leave
+5. Log in as the Manager and approve or reject it
 
 ## Project structure
 ```
@@ -74,32 +82,19 @@ frontend/
     api/           Axios client with auto-attached JWT header
 ```
 
-## Things worth extending (good "what would you add next" answers for interviews)
-- Pagination on the employee/leave tables
-- Email notification on leave approval/rejection
-- A proper manager-picker dropdown at registration instead of raw `managerId`
-- Refresh tokens (current JWT just expires after 24h, no silent refresh)
-- Docker Compose file to spin up Postgres + backend + frontend together
-- Unit tests for the service layer (LeaveService's balance-deduction logic is the
-  best candidate — it has real edge cases: exact balance match, insufficient balance,
-  approving after balance already changed)
+## Tests
+```bash
+cd backend
+mvn verify
+```
+The tests start the real app with an in-memory database and call the API as an Admin,
+a Manager and an Employee. They cover sign-up roles, the leave workflow and balance,
+team-only access, attendance, and checking that no response contains a password hash.
+They also run on every push through GitHub Actions.
 
----
-
-## Resume bullet points (for you to adapt, not copy verbatim)
-
-- Built a full-stack Employee Management System with **Spring Boot, Spring Security,
-  and React**, implementing **JWT-based stateless authentication** and **three-tier
-  Role-Based Access Control** (Admin/Manager/Employee) enforced at both the URL and
-  row level.
-- Designed a **relational schema** (PostgreSQL/JPA) modeling manager hierarchies via
-  self-referencing foreign keys, with **transactional leave-balance logic** that
-  prevents over-approval of leave days.
-- Implemented a **REST API** with centralized exception handling and DTO-based
-  responses to avoid entity-leakage and circular-serialization issues.
-- Built a responsive **React frontend** with protected, role-aware routing and an
-  Axios interceptor for automatic JWT attachment and session expiry handling.
-
-Adjust the specifics once you've actually run it and added a feature or two of your
-own — interviewers will ask "walk me through this" and "what would you change," and
-you want real, first-hand answers, not memorized lines.
+## Next steps
+- A screen for Admins to change roles and assign managers
+- Pagination on the employee and leave tables
+- Email notification when leave is approved or rejected
+- Refresh tokens (the current JWT expires after 24 hours)
+- Docker Compose for Postgres, backend and frontend together

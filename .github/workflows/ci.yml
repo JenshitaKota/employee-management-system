@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
 
@@ -16,9 +15,9 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-      - name: Build backend
+      - name: Build and test backend
         working-directory: ems/backend
-        run: mvn -B clean package -DskipTests
+        run: mvn -B clean verify
 
   build-frontend:
     runs-on: ubuntu-latest
@@ -32,4 +31,4 @@ jobs:
         working-directory: ems/frontend
         run: |
           npm ci
-          npm run build || true
+          npm run build

@@ -1,6 +1,7 @@
 package com.ems.security;
 
 import com.ems.repository.UserRepository;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,7 +45,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         final String jwt = authHeader.substring(7);
-        final String userEmail = jwtUtil.extractEmail(jwt);
+        final String userEmail;
+        try {
+            userEmail = jwtUtil.extractEmail(jwt);
+        } catch (JwtException | IllegalArgumentException ex) {
+            // Expired, malformed or wrongly signed: carry on as an anonymous request.
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             userRepository.findByEmail(userEmail).ifPresent(user -> {

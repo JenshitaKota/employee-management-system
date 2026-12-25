@@ -1,6 +1,7 @@
 package com.ems.controller;
 
 import com.ems.dto.EmployeeDto;
+import com.ems.model.Role;
 import com.ems.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -40,8 +41,10 @@ public class EmployeeController {
     public ResponseEntity<EmployeeDto> update(
             @PathVariable Long id,
             @RequestParam(required = false) String department,
-            @RequestParam(required = false) String designation) {
-        return ResponseEntity.ok(employeeService.update(id, department, designation));
+            @RequestParam(required = false) String designation,
+            @RequestParam(required = false) Role role,
+            @RequestParam(required = false) Long managerId) {
+        return ResponseEntity.ok(employeeService.update(id, department, designation, role, managerId));
     }
 
     @DeleteMapping("/{id}")

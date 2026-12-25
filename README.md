@@ -21,7 +21,7 @@ Backend
 ```bash
 cd ems/backend
 mvn clean package
-java -jar target/employee-management-system-1.0.0.jar --spring.datasource.url=jdbc:h2:mem:emsdb;DB_CLOSE_DELAY=-1 --spring.jpa.hibernate.ddl-auto=create
+java -jar target/employee-management-system-1.0.0.jar
 ```
 
 Frontend
@@ -58,8 +58,8 @@ This project is licensed under the MIT License — see `LICENSE`.
 
 - Dashboard:
 
-	![Dashboard](screenshots/dashboard.jpg)
+	![Dashboard](ems/frontend/screenshots/dashboard.png)
 
 - Home / Login:
 
-	![Home](screenshots/home.png)
+	![Home](ems/frontend/screenshots/home.png)

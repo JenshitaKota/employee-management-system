@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const [form, setForm] = useState({
-    fullName: '', email: '', password: '', department: '', designation: '', role: 'EMPLOYEE',
+    fullName: '', email: '', password: '', department: '', designation: '',
   });
   const [error, setError] = useState('');
   const { register } = useAuth();
@@ -33,11 +33,6 @@ export default function Register() {
         <input name="password" type="password" placeholder="Password" value={form.password} onChange={handleChange} required />
         <input name="department" placeholder="Department" value={form.department} onChange={handleChange} required />
         <input name="designation" placeholder="Designation" value={form.designation} onChange={handleChange} required />
-        <select name="role" value={form.role} onChange={handleChange}>
-          <option value="EMPLOYEE">Employee</option>
-          <option value="MANAGER">Manager</option>
-          <option value="ADMIN">Admin</option>
-        </select>
         <button type="submit">Register</button>
         <p>Already have an account? <Link to="/login">Log in</Link></p>
       </form>

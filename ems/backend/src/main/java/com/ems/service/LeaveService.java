@@ -8,6 +8,7 @@ import com.ems.repository.LeaveRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -65,12 +66,12 @@ public class LeaveService {
         return leaveRequestRepository.findByStatus(LeaveStatus.PENDING);
     }
 
-    public LeaveRequest approve(Long leaveId, Long reviewerEmployeeId) {
+    @Transactional
+    public LeaveRequest approve(Long leaveId, User currentUser) {
         LeaveRequest request = findOrThrow(leaveId);
         ensurePending(request);
 
-        Employee reviewer = employeeRepository.findById(reviewerEmployeeId)
-                .orElseThrow(() -> new ApiException("Reviewer not found", HttpStatus.NOT_FOUND));
+        Employee reviewer = requireReviewer(request, currentUser);
 
         long days = ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1;
         Employee employee = request.getEmployee();
@@ -88,17 +89,29 @@ public class LeaveService {
         return leaveRequestRepository.save(request);
     }
 
-    public LeaveRequest reject(Long leaveId, Long reviewerEmployeeId) {
+    @Transactional
+    public LeaveRequest reject(Long leaveId, User currentUser) {
         LeaveRequest request = findOrThrow(leaveId);
         ensurePending(request);
 
-        Employee reviewer = employeeRepository.findById(reviewerEmployeeId)
-                .orElseThrow(() -> new ApiException("Reviewer not found", HttpStatus.NOT_FOUND));
+        Employee reviewer = requireReviewer(request, currentUser);
 
         request.setStatus(LeaveStatus.REJECTED);
         request.setReviewedBy(reviewer);
         request.setReviewedAt(LocalDateTime.now());
         return leaveRequestRepository.save(request);
+    }
+
+    /** An Admin may review anyone's request, a Manager only their own team's. */
+    private Employee requireReviewer(LeaveRequest request, User currentUser) {
+        Employee reviewer = currentUser.getEmployee();
+        Employee manager = request.getEmployee().getManager();
+        boolean isTheirManager = reviewer != null && manager != null
+                && manager.getId().equals(reviewer.getId());
+        if (reviewer == null || (currentUser.getRole() != Role.ADMIN && !isTheirManager)) {
+            throw new ApiException("You can only review your own team's requests", HttpStatus.FORBIDDEN);
+        }
+        return reviewer;
     }
 
     private void ensurePending(LeaveRequest request) {

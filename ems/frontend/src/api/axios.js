@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8081/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
 });
 
 // Attach the JWT to every request automatically, once logged in.
@@ -18,7 +18,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isAuthCall = error.config?.url?.startsWith('/auth/'); // let the login form show its own error
+    if (error.response?.status === 401 && !isAuthCall) {
       localStorage.removeItem('ems_token');
       localStorage.removeItem('ems_user');
       window.location.href = '/login';

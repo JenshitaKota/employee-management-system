@@ -1,4 +1,4 @@
-$base = if ($env:SMOKE_API_BASE) { $env:SMOKE_API_BASE } else { 'http://localhost:8081/api' }
+$base = if ($env:SMOKE_API_BASE) { $env:SMOKE_API_BASE } else { 'http://localhost:8080/api' }
 $email='smoke+1@example.com'
 $password='Pass123!'
 

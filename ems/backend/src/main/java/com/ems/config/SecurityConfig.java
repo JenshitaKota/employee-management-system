@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -18,6 +19,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -31,7 +33,7 @@ import java.util.List;
  *  2. How a request proves who it is (JWT filter, stateless sessions)
  *
  * Role hierarchy in this app is enforced per-endpoint, not via a role
- * hierarchy bean - explicit and easy to audit/explain in an interview.
+ * hierarchy bean - explicit and easy to audit.
  */
 @Configuration
 @EnableWebSecurity
@@ -75,6 +77,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable) // not needed: stateless JWT, no cookies/browser sessions
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .authorizeHttpRequests(auth -> auth
                 // Public: anyone can register or log in
                 .requestMatchers("/api/auth/**").permitAll()
@@ -89,7 +92,7 @@ public class SecurityConfig {
                 // Leave approval: only Managers and Admins can approve/reject
                 .requestMatchers("/api/leave/*/approve", "/api/leave/*/reject")
                     .hasAnyRole("MANAGER", "ADMIN")
-                .requestMatchers("/api/leave/pending").hasAnyRole("MANAGER", "ADMIN")
+                .requestMatchers("/api/leave/pending", "/api/leave/manager/**").hasAnyRole("MANAGER", "ADMIN")
 
                 // Everything else under /api/** just needs to be logged in -
                 // controllers themselves further restrict to "your own data only"
