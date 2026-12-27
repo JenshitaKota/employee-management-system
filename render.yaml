@@ -1,0 +1,25 @@
+# Render Blueprint: the whole app as one free web service. Steps: DEPLOY.md.
+services:
+  - type: web
+    name: jenshita-ems
+    runtime: docker
+    plan: free
+    dockerfilePath: ./ems/Dockerfile
+    dockerContext: ./ems
+    healthCheckPath: /login
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: EMS_ADMIN_EMAIL
+        sync: false
+      - key: EMS_ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Public demo logins for the sample manager and employee.
+      - key: EMS_DEMO_PASSWORD
+        value: demo1234
+      - key: VITE_DEMO_PASSWORD
+        value: demo1234
+      - key: TZ
+        value: Asia/Kolkata

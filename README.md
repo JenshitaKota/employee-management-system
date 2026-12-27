@@ -2,9 +2,13 @@
 
 Simple Employee Management System (EMS) — Spring Boot backend + Vite React frontend.
 
-## Demo
-- Backend: Spring Boot (Maven)
-- Frontend: Vite + React
+**[Try the live demo](https://jenshitakota.github.io/employee-app/)**. It runs in your browser with sample data, so there is nothing to install.
+
+- Employees check in and out, and apply for leave.
+- Managers approve or reject leave for their own team.
+- Admins see and manage everyone.
+
+The demo uses the real screens with a simulated server. To host the full version with the Spring Boot API and a PostgreSQL database, follow [DEPLOY.md](DEPLOY.md).
 
 ## Tech stack
 - Java 21, Spring Boot, Spring Security, Spring Data JPA, H2 (dev)

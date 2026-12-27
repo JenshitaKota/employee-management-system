@@ -99,6 +99,10 @@ public class SecurityConfig {
                 // for regular employees (see LeaveController / AttendanceController).
                 .requestMatchers("/api/**").authenticated()
 
+                // The React app's own files and pages, in the hosted build. No data in them.
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/login", "/register",
+                        "/dashboard", "/employees", "/leave", "/attendance").permitAll()
+
                 .anyRequest().authenticated()
             )
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())) // needed for H2 console

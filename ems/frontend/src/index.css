@@ -74,3 +74,19 @@ body {
 
 .error { color: #e94560; margin-bottom: 8px; font-size: 0.9rem; }
 .success { color: #2a9d8f; margin-bottom: 8px; font-size: 0.9rem; }
+
+.demo-banner {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: center;
+  padding: 10px 20px; background: #fff3cd; color: #4d3b00; font-size: 0.9rem; text-align: center;
+}
+.demo-banner button { background: none; border: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.demo-logins { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; color: #666; }
+.auth-form .demo-logins button { background: #eef0f6; color: #1a1a2e; padding: 6px 12px; }
+
+@media (max-width: 700px) {
+  .navbar { flex-wrap: wrap; gap: 10px 20px; padding: 12px 16px; }
+  .navbar-links { order: 3; width: 100%; gap: 18px; flex-wrap: wrap; }
+  .page { margin: 20px auto; padding: 0 16px; }
+  .data-table { display: block; overflow-x: auto; }
+  .inline-form { flex-direction: column; align-items: stretch; }
+}

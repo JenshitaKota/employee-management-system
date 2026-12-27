@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -9,11 +10,13 @@ import Employees from './pages/Employees';
 import LeaveRequests from './pages/LeaveRequests';
 import Attendance from './pages/Attendance';
 
+const DemoBanner = import.meta.env.VITE_DEMO === 'true' ? lazy(() => import('./components/DemoBanner')) : null;
+
 function AppRoutes() {
   const { user } = useAuth();
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Navbar />
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />
@@ -37,6 +40,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
+      {DemoBanner && <Suspense fallback={null}><DemoBanner /></Suspense>}
       <AppRoutes />
     </AuthProvider>
   );

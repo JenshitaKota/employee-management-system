@@ -26,9 +26,58 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
       - name: Install & build frontend
         working-directory: ems/frontend
         run: |
           npm ci
+          npm test
+          npm run build:demo
           npm run build
+
+  hosted-version:
+    # Runs the same image that gets hosted, against a real PostgreSQL database.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ems
+        ports: [ '5432:5432' ]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ems --build-arg VITE_DEMO_PASSWORD=demo1234 ems
+      - name: Start it
+        run: |
+          docker run -d --name ems --network host --memory 512m \
+            -e DATABASE_URL=postgresql://postgres:ci@localhost:5432/ems \
+            -e JWT_SECRET=ci-only-secret-that-is-long-enough-for-hs256-signing \
+            -e EMS_ADMIN_EMAIL=admin@ci.local -e EMS_ADMIN_PASSWORD=ci-admin-pass \
+            -e EMS_DEMO_PASSWORD=demo1234 -e PORT=9000 ems
+          curl -sf --retry 40 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:9000/login
+      - name: Try the main flow, restart, and check the data is still there
+        run: |
+          set -euo pipefail
+          URL=http://localhost:9000
+          login() { curl -sf $URL/api/auth/login -H 'Content-Type: application/json' -d "{\"email\":\"$1\",\"password\":\"$2\"}"; }
+          curl -sf $URL/ | grep -q '<div id="root">'
+          curl -sf $URL/leave | grep -q '<div id="root">'
+          curl -sf "$URL$(curl -sf $URL/ | grep -o '/assets/[^"]*\.js' | head -1)" | grep -q 'ems.demo'
+          test "$(curl -s -o /dev/null -w '%{http_code}' $URL/api/employees)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' $URL/h2-console)" != 200
+          M=$(login manager@ems.demo demo1234); T=$(jq -r .token <<<"$M"); ID=$(jq -r .employeeId <<<"$M")
+          LEAVE=$(curl -sf -H "Authorization: Bearer $T" $URL/api/leave/manager/$ID/pending | jq -r '.[0].id')
+          curl -sf -X PUT -H "Authorization: Bearer $T" $URL/api/leave/$LEAVE/approve | jq -e '.status == "APPROVED"'
+          curl -sf -X POST -H "Authorization: Bearer $T" $URL/api/attendance/$ID/check-in >/dev/null
+          docker restart ems
+          curl -sf --retry 40 --retry-delay 3 --retry-all-errors -o /dev/null $URL/login
+          A=$(login admin@ci.local ci-admin-pass | jq -r .token)
+          curl -sf -H "Authorization: Bearer $A" $URL/api/employees | jq -e 'length == 3 and any(.fullName == "Priya Nair" and .annualLeaveBalance == 18)'
+          curl -sf -X DELETE -H "Authorization: Bearer $A" $URL/api/employees/$ID
+          curl -sf -H "Authorization: Bearer $A" $URL/api/employees | jq -e 'length == 2'
+      - name: Show the log
+        if: failure()
+        run: docker logs ems 2>&1 | tail -80

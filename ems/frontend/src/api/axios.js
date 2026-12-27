@@ -1,6 +1,12 @@
 import axios from 'axios';
 
+// The demo build has no server: see demo/adapter.js.
+const demo = import.meta.env.VITE_DEMO === 'true'
+  ? { adapter: async (config) => (await import('../demo/adapter')).demoAdapter(config) }
+  : {};
+
 const api = axios.create({
+  ...demo,
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
 });
 
@@ -22,7 +28,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !isAuthCall) {
       localStorage.removeItem('ems_token');
       localStorage.removeItem('ems_user');
-      window.location.href = '/login';
+      window.location.href = `${import.meta.env.BASE_URL}login`;
     }
     return Promise.reject(error);
   }
