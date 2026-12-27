@@ -88,5 +88,7 @@ body {
   .navbar-links { order: 3; width: 100%; gap: 18px; flex-wrap: wrap; }
   .page { margin: 20px auto; padding: 0 16px; }
   .data-table { display: block; overflow-x: auto; }
+  .data-table th, .data-table td { padding: 8px; font-size: 0.85rem; }
+  .data-table td button { margin: 2px 4px 2px 0; }
   .inline-form { flex-direction: column; align-items: stretch; }
 }
